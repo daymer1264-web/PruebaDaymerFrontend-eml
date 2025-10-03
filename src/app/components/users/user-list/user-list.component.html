@@ -1,0 +1,111 @@
+<div class="page-container">
+  <header class="page-header">
+    <div class="header-content">
+      <div>
+        <h1>Gestión de Usuarios</h1>
+        <p>Administra la información de los usuarios del sistema</p>
+      </div>
+      <button class="btn-logout" (click)="logout()">
+        Cerrar Sesión
+      </button>
+    </div>
+  </header>
+
+  <div class="content-wrapper">
+    <div class="actions-bar">
+      <button class="btn-primary" (click)="openCreateModal()">
+        + Nuevo Usuario
+      </button>
+    </div>
+
+    <div class="alert alert-success" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <div class="alert alert-error" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="users-table-container" *ngIf="!isLoading">
+      <table class="users-table" *ngIf="users.length > 0">
+        <thead>
+          <tr>
+            <th>Nombre Completo</th>
+            <th>Email</th>
+            <th>Teléfono</th>
+            <th>Estado</th>
+            <th>Fecha Registro</th>
+            <th>Última Modificación</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>{{ user.apellidos }}, {{ user.nombres }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.telefono }}</td>
+            <td>
+              <span class="badge" [class.badge-active]="user.estado === 'activo'" [class.badge-inactive]="user.estado === 'inactivo'">
+                {{ user.estado }}
+              </span>
+            </td>
+            <td>{{ user.fecha_registro | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ user.fecha_ultima_modificacion | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td>
+              <div class="action-buttons">
+                <button class="btn-icon btn-edit" (click)="openEditModal(user)" title="Editar">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M11.333 2.00004C11.5081 1.82494 11.7169 1.68605 11.9457 1.59129C12.1745 1.49653 12.4191 1.44775 12.6663 1.44775C12.9135 1.44775 13.1581 1.49653 13.3869 1.59129C13.6157 1.68605 13.8245 1.82494 13.9997 2.00004C14.1748 2.17513 14.3137 2.38393 14.4084 2.61272C14.5032 2.84151 14.552 3.08618 14.552 3.33337C14.552 3.58057 14.5032 3.82524 14.4084 4.05403C14.3137 4.28282 14.1748 4.49162 13.9997 4.66671L4.99967 13.6667L1.33301 14.6667L2.33301 11L11.333 2.00004Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <button class="btn-icon btn-delete" (click)="confirmDelete(user)" title="Eliminar">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M2 4H3.33333H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M5.33301 4.00004V2.66671C5.33301 2.31309 5.47348 1.97395 5.72353 1.7239C5.97358 1.47385 6.31272 1.33337 6.66634 1.33337H9.33301C9.68663 1.33337 10.0258 1.47385 10.2758 1.7239C10.5259 1.97395 10.6663 2.31309 10.6663 2.66671V4.00004M12.6663 4.00004V13.3334C12.6663 13.687 12.5259 14.0261 12.2758 14.2762C12.0258 14.5262 11.6866 14.6667 11.333 14.6667H4.66634C4.31272 14.6667 3.97358 14.5262 3.72353 14.2762C3.47348 14.0261 3.33301 13.687 3.33301 13.3334V4.00004H12.6663Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="empty-state" *ngIf="users.length === 0">
+        <p>No hay usuarios registrados</p>
+        <button class="btn-primary" (click)="openCreateModal()">
+          Crear Primer Usuario
+        </button>
+      </div>
+    </div>
+
+    <div class="loading" *ngIf="isLoading">
+      Cargando usuarios...
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ modalMode === 'create' ? 'Nuevo Usuario' : 'Editar Usuario' }}</h2>
+      <button class="btn-close" (click)="closeModal()">×</button>
+    </div>
+    <app-user-form
+      [user]="selectedUser"
+      [mode]="modalMode"
+      (userSaved)="onUserSaved($event)"
+      (cancelled)="closeModal()"
+    ></app-user-form>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="showDeleteConfirm">
+  <div class="modal-content confirm-dialog" (click)="$event.stopPropagation()">
+    <h3>Confirmar Eliminación</h3>
+    <p>¿Estás seguro de eliminar al usuario <strong>{{ userToDelete?.nombres }} {{ userToDelete?.apellidos }}</strong>?</p>
+    <div class="confirm-actions">
+      <button class="btn-secondary" (click)="cancelDelete()">Cancelar</button>
+      <button class="btn-danger" (click)="deleteUser()">Eliminar</button>
+    </div>
+  </div>
+</div>
